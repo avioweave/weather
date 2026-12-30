@@ -1,5 +1,8 @@
 # AvioWeave Weather
 
+<img src="icon.svg" width="72" height="72" alt="icon" align="right">
+
+
 An in-world weather system: what you see, what you hear on the radio, and what it does to flight.
 
 Part of the [AvioWeave](https://github.com/avioweave) family.
