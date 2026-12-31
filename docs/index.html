@@ -63,6 +63,14 @@
       <legend>Seed</legend>
       <label>Seed <input type="number" id="seed" value="7" min="0" step="1"> <button type="button" id="randomize">Randomize</button></label>
     </fieldset>
+    <fieldset class="grp">
+      <legend>World scale <small>(portability: bounds option)</small></legend>
+      <label>Bounds <input type="range" id="bounds" min="500" max="12000" step="100" value="6000"> <span id="boundsOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Radio weather report <small>(AWOS/ATIS-style, new)</small></legend>
+      <pre id="reportOut" class="spec" aria-live="polite"></pre>
+    </fieldset>
     <pre id="specOut" class="spec" aria-live="polite"></pre>
   </aside>
 </main>

@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
 import {
   VERSION, buildCumulusLayerData, buildStratusLayerData, buildCumulusMesh, buildStratusMesh,
-  updateStratusTime, buildSkyDome, updateSkyDome, buildGround, skyForHour,
+  updateStratusTime, buildSkyDome, updateSkyDome, buildGround, skyForHour, groundColorForSky,
+  buildWeatherReport,
 } from './src/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -43,18 +44,20 @@ const state = {
   hour: 14, seed: 7,
   cumulusOn: true, cumulusDensity: 0.5,
   stratusOn: true, stratusDensity: 0.3,
+  bounds: 6000,
 };
 
 function rebuildClouds() {
   if (cumulusMesh) { scene.remove(cumulusMesh); cumulusMesh.geometry.dispose(); cumulusMesh.material.dispose(); cumulusMesh = null; }
   if (stratusMesh) { scene.remove(stratusMesh); stratusMesh.geometry.dispose(); stratusMesh.material.dispose(); stratusMesh = null; }
-  const cumulusData = buildCumulusLayerData({ seed: state.seed, density: state.cumulusOn ? state.cumulusDensity : 0 });
+  const cumulusData = buildCumulusLayerData({ seed: state.seed, density: state.cumulusOn ? state.cumulusDensity : 0, bounds: state.bounds });
   cumulusMesh = buildCumulusMesh(cumulusData);
   cumulusMesh.visible = state.cumulusOn && state.cumulusDensity > 0;
   scene.add(cumulusMesh);
-  const stratusData = buildStratusLayerData({ seed: state.seed, density: state.stratusOn ? state.stratusDensity : 0 });
+  const stratusData = buildStratusLayerData({ seed: state.seed, density: state.stratusOn ? state.stratusDensity : 0, bounds: state.bounds });
   stratusMesh = buildStratusMesh(stratusData);
   scene.add(stratusMesh);
+  return { cumulusData, stratusData };
 }
 
 function applySky() {
@@ -67,7 +70,9 @@ function applySky() {
   const az = sky.azimuth, el = Math.max(sky.elevation, 0.05);
   sun.position.set(Math.cos(az) * 4000, el * 4000 + 200, Math.sin(az) * 4000);
   ambient.intensity = 0.25 + sky.ambient * 0.6;
-  ground.material.color.setRGB(0.18 + sky.ambient * 0.18, 0.28 + sky.ambient * 0.22, 0.17 + sky.ambient * 0.14);
+  // Dogfooding the library's own groundColorForSky() instead of hand-rolling the same blend here.
+  const [gr, gg, gb] = groundColorForSky(sky);
+  ground.material.color.setRGB(gr, gg, gb);
   return sky;
 }
 
@@ -79,13 +84,21 @@ function syncOut() {
   $('hourOut').textContent = state.hour.toFixed(1) + 'h';
   $('cumulusOut').textContent = Math.round(state.cumulusDensity * 100) + '%';
   $('stratusOut').textContent = Math.round(state.stratusDensity * 100) + '%';
+  $('boundsOut').textContent = state.bounds.toLocaleString() + ' u';
   const sky = skyForHour(state.hour);
   $('specOut').textContent = JSON.stringify({
     hour: state.hour, isNight: sky.isNight, elevation: Number(sky.elevation.toFixed(2)),
     cumulus: { on: state.cumulusOn, density: state.cumulusDensity },
     stratus: { on: state.stratusOn, density: state.stratusDensity },
-    seed: state.seed,
+    seed: state.seed, bounds: state.bounds,
   }, null, 1);
+  // Radio weather-report text generation, driven by the same state the sky/clouds use.
+  const report = buildWeatherReport({
+    hour: state.hour,
+    cumulus: state.cumulusOn ? { density: state.cumulusDensity, altitude: 900 } : null,
+    stratus: state.stratusOn ? { density: state.stratusDensity, altitude: 2200 } : null,
+  });
+  $('reportOut').textContent = report.text + '\n\n' + report.spoken;
 }
 
 function update() {
@@ -112,6 +125,7 @@ $('cumulusDensity').addEventListener('input', (e) => { state.cumulusDensity = Nu
 $('stratusDensity').addEventListener('input', (e) => { state.stratusDensity = Number(e.target.value); update(); });
 $('seed').addEventListener('input', (e) => { state.seed = Number(e.target.value) || 0; update(); });
 $('randomize').addEventListener('click', () => { state.seed = Math.floor(Math.random() * 100000); $('seed').value = state.seed; update(); });
+$('bounds').addEventListener('input', (e) => { state.bounds = Number(e.target.value); update(); });
 document.querySelectorAll('[data-hour]').forEach((b) => b.addEventListener('click', () => { state.hour = Number(b.dataset.hour); $('hour').value = state.hour; applySky(); syncOut(); render(); }));
 
 $('presetClear').addEventListener('click', () => setState({ cumulusOn: true, cumulusDensity: 0, stratusOn: false, stratusDensity: 0 }));
@@ -127,6 +141,7 @@ function setState(partial) {
   $('cumulusDensity').value = state.cumulusDensity;
   $('stratusDensity').value = state.stratusDensity;
   $('seed').value = state.seed;
+  if ('bounds' in partial) $('bounds').value = state.bounds;
   update();
 }
 

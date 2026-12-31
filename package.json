@@ -1,9 +1,10 @@
 {
   "name": "@lewismoten/avioweave-weather",
-  "version": "0.1.0",
-  "description": "AvioWeave Weather: procedural layered clouds (cumulus, stratus) by type and altitude for three.js, plus a time-of-day sky/ground system. Part of the AvioWeave family.",
+  "version": "0.2.0",
+  "description": "AvioWeave Weather: procedural layered clouds (cumulus, stratus) by type and altitude for three.js, plus a time-of-day sky/ground system, radio weather-report text generation, and a one-call Getting Started API. Part of the AvioWeave family. Standalone: only peer-depends on three.js, no other AvioWeave package required.",
   "type": "module",
   "main": "src/index.js",
+  "types": "src/index.d.ts",
   "exports": {
     ".": "./src/index.js",
     "./package.json": "./package.json"
@@ -23,7 +24,7 @@
   "devDependencies": {
     "three": "^0.170.0"
   },
-  "keywords": ["avioweave", "three", "threejs", "procedural", "weather", "clouds", "sky", "flight-simulator"],
+  "keywords": ["avioweave", "three", "threejs", "procedural", "weather", "clouds", "sky", "flight-simulator", "metar", "awos"],
   "author": "Lewis Moten",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/avioweave/weather.git" }

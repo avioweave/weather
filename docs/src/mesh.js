@@ -23,8 +23,8 @@ export function buildCumulusMesh(data, { detail = 2 } = {}) {
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(total, 1));
   mesh.renderOrder = 1;
   let i = 0;
-  const base = new THREE.Color(def.baseColor);
-  const shadow = new THREE.Color(def.shadowColor).lerp(base, 0.4); // keep puffs legibly bright, not grey rock
+  const base = new THREE.Color(data.baseColor ?? def.baseColor);
+  const shadow = new THREE.Color(data.shadowColor ?? def.shadowColor).lerp(base, 0.4); // keep puffs legibly bright, not grey rock
   for (const cl of data.clusters) {
     for (const pf of cl.puffs) {
       _p.set(cl.x + pf.dx, cl.y + pf.dy, cl.z + pf.dz);
@@ -91,7 +91,7 @@ export function buildStratusMesh(data) {
     uniforms: {
       uTime: { value: 0 },
       uCoverage: { value: data.coverage },
-      uColor: { value: new THREE.Color(def.baseColor) },
+      uColor: { value: new THREE.Color(data.baseColor ?? def.baseColor) },
       uOffsets: { value: (data.offsets || [[0, 0], [0, 0], [0, 0]]).map(([x, y]) => new THREE.Vector2(x, y)) },
     },
   });
@@ -120,9 +120,11 @@ const SKY_FRAG = `
   }
 `;
 
-/** Gradient sky dome (top -> horizon) + a simple directional sun glow, driven by sky.js's colours. */
-export function buildSkyDome(sky, radius = 12000) {
-  const geo = new THREE.SphereGeometry(radius, 24, 16);
+/** Gradient sky dome (top -> horizon) + a simple directional sun glow, driven by sky.js's colours.
+ *  `radius`/`widthSegments`/`heightSegments` are configurable so a consumer whose world/camera far
+ *  plane isn't tuned to this package's own demo (12000 units) can match their own scale/perf budget. */
+export function buildSkyDome(sky, radius = 12000, { widthSegments = 24, heightSegments = 16 } = {}) {
+  const geo = new THREE.SphereGeometry(radius, widthSegments, heightSegments);
   const mat = new THREE.ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false,
     uniforms: {
@@ -158,4 +160,20 @@ export function buildGround(size = 24000, color = 0x3f5a3a) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
+}
+
+/**
+ * Tint a ground colour by the current sky's ambient level, so a flat ground plane dims toward
+ * night and brightens by day without a consumer having to re-derive the blend themselves (this is
+ * the exact tint math the demo used to inline). `base` is linear-ish RGB 0..1 at full daylight;
+ * tunable via `night`/`dayMix` for a non-green ground (sand, snow, water) instead of the grass
+ * default baked into buildGround's own colour.
+ */
+export function groundColorForSky(sky, { base = [0.36, 0.5, 0.31], night = [0.18, 0.28, 0.17], dayMix = 0.18 } = {}) {
+  const amb = sky?.ambient ?? 1;
+  return [
+    night[0] + base[0] * dayMix + amb * (base[0] - night[0]),
+    night[1] + base[1] * dayMix + amb * (base[1] - night[1]),
+    night[2] + base[2] * dayMix + amb * (base[2] - night[2]),
+  ].map((v) => Math.max(0, Math.min(1, v)));
 }

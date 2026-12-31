@@ -3,8 +3,8 @@
  "shots": [
   {
    "name": "clear-noon",
-   "file": "/home/ai/dev/weather/docs/screenshots/clear-noon.png",
-   "colors": 47,
+   "file": "docs/screenshots/clear-noon.png",
+   "colors": 45,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -37,8 +37,8 @@
   },
   {
    "name": "cumulus-only-noon",
-   "file": "/home/ai/dev/weather/docs/screenshots/cumulus-only-noon.png",
-   "colors": 114,
+   "file": "docs/screenshots/cumulus-only-noon.png",
+   "colors": 112,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -71,8 +71,8 @@
   },
   {
    "name": "stratus-only-noon",
-   "file": "/home/ai/dev/weather/docs/screenshots/stratus-only-noon.png",
-   "colors": 43,
+   "file": "docs/screenshots/stratus-only-noon.png",
+   "colors": 41,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -105,8 +105,8 @@
   },
   {
    "name": "mixed-dusk",
-   "file": "/home/ai/dev/weather/docs/screenshots/mixed-dusk.png",
-   "colors": 265,
+   "file": "docs/screenshots/mixed-dusk.png",
+   "colors": 261,
    "sky": {
     "hour": 18.5,
     "elevation": -0.13052619222005177,
@@ -139,8 +139,8 @@
   },
   {
    "name": "mixed-night",
-   "file": "/home/ai/dev/weather/docs/screenshots/mixed-night.png",
-   "colors": 127,
+   "file": "docs/screenshots/mixed-night.png",
+   "colors": 125,
    "sky": {
     "hour": 1,
     "elevation": -0.9659258262890683,
@@ -173,8 +173,8 @@
   },
   {
    "name": "dense-cumulus-dawn",
-   "file": "/home/ai/dev/weather/docs/screenshots/dense-cumulus-dawn.png",
-   "colors": 117,
+   "file": "docs/screenshots/dense-cumulus-dawn.png",
+   "colors": 116,
    "sky": {
     "hour": 6.5,
     "elevation": 0.13052619222005157,

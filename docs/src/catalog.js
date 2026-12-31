@@ -27,3 +27,16 @@ export function normalizeType(t) {
   const k = String(t || '').toLowerCase();
   return TYPE_KEYS.includes(k) ? k : TYPE_KEYS[0];
 }
+
+/**
+ * Merge a partial override onto one of the built-in cloud type definitions, so a consumer can
+ * retune altitude bands, colours or cluster counts for their own world scale/units without
+ * forking the catalog. Unspecified fields fall back to the built-in default — this is how the
+ * "hardcoded" numbers in CLOUD_TYPES become real constructor options instead of fixed constants.
+ *   mergeCloudType('cumulus', { altitudeRange: [200, 600], maxClusters: 40 })
+ */
+export function mergeCloudType(type, overrides) {
+  const base = CLOUD_TYPES[normalizeType(type)];
+  if (!overrides) return base;
+  return { ...base, ...overrides };
+}
