@@ -16,30 +16,46 @@ Getting Started below for a zero-other-AvioWeave-packages example.
 Install `three` (this package only peer-depends on it — nothing else from AvioWeave is required):
 
 ```sh
-npm install @lewismoten/avioweave-weather three
+npm install @avioweave/weather three
 ```
 
 The quickest path is the one-call convenience API, `createWeatherSystem()` — it builds the sky
-dome, ground, and both cloud layers and groups them under one `THREE.Group` for you:
+dome, ground, both cloud layers, a rain/snow particle emitter and (by default) a sun + ambient
+light, groups the renderables under one `THREE.Group`, and returns a controller:
 
 ```js
 import * as THREE from 'three';
-import { createWeatherSystem } from '@lewismoten/avioweave-weather';
+import { createWeatherSystem } from '@avioweave/weather';
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 1, 30000);
 camera.position.set(0, 400, 3000);
 
-const weather = createWeatherSystem({ hour: 14, seed: 7, cumulusDensity: 0.5, stratusDensity: 0.3 });
+const weather = createWeatherSystem({
+  hour: 14, seed: 7, cumulusDensity: 0.5, stratusDensity: 0.3,
+  precipType: 'rain', precipIntensity: 0.4,            // 'none' | 'rain' | 'snow', 0..1
+  windSpeedKt: 12, windHeadingDeg: 270, windGustKt: 5,  // knots, degrees FROM (aviation convention)
+  visibilitySm: 6,                                     // statute miles
+});
 scene.add(weather.group);
 
-// Later: change time of day / density, or match your own world scale (defaults are metre-ish units).
-weather.set({ hour: 19 });
+function frame(elapsedMs) {
+  weather.tick(elapsedMs, camera); // drifts clouds + rain/snow with wind, animates the stratus shader
+  // Apply the fog descriptor yourself (keeps this package DOM/renderer-agnostic):
+  const fog = weather.fog();
+  scene.fog = new THREE.Fog(new THREE.Color(...fog.color), fog.near, fog.far);
+  renderer.render(scene, camera);
+}
+
+// Later: change conditions live, or match your own world scale (defaults are metre-ish units).
+weather.set({ hour: 19, precipType: 'snow', windSpeedKt: 25 });
 ```
 
 That's it — no terrain, camera rig, or other AvioWeave package required. `weather.set({...})`
-reruns the sky/cloud update; `weather.tick(elapsedMs)` animates the stratus shader each frame;
-`weather.dispose()` frees the geometry/materials.
+reruns the sky/cloud/precip update; `weather.tick(elapsedMs, camera?)` advances the stratus shader,
+wind-driven cloud drift and precipitation fall each frame (pass `camera` to re-center
+precipitation on the viewer); `weather.fog()`/`weather.wind()` return plain descriptors to apply or
+read as you like; `weather.dispose()` frees the geometry/materials.
 
 ### Config options instead of hardcoded assumptions
 
@@ -52,6 +68,10 @@ a sane generic default:
 | `skyRadius` | `12000` | sky dome sphere radius, independent of your camera's far plane |
 | `groundSize` / `groundColor` | `24000` / auto (time-of-day tinted) | ground plane size/colour; pass a fixed `groundColor` to opt out of the live sky-driven tint |
 | `cumulusTypeOverrides` / `stratusTypeOverrides` | none (built-in catalog) | override altitude range, cluster counts/sizes, colours per cloud type — see `mergeCloudType()` |
+| `lights` | `true` | manage a sun `DirectionalLight` + `AmbientLight` for you, kept in sync with time of day; `false` to light the scene yourself |
+| `precipType` / `precipIntensity` | `'none'` / `0` | `'none' \| 'rain' \| 'snow'`, intensity 0..1 |
+| `windSpeedKt` / `windHeadingDeg` / `windGustKt` | `0` / `270` / `0` | knots, degrees the wind blows FROM, gust knots — drives cloud drift + precipitation lean |
+| `visibilitySm` | `10` | statute miles; read back via `weather.fog()` as a near/far + density descriptor |
 
 ### Using the lower-level library directly
 
@@ -60,7 +80,8 @@ the sky, or to add your own cloud layer lifecycle):
 
 ```js
 import { buildCumulusLayerData, buildCumulusMesh, buildStratusLayerData, buildStratusMesh,
-         buildSkyDome, updateSkyDome, buildGround, groundColorForSky, skyForHour } from '@lewismoten/avioweave-weather';
+         buildSkyDome, updateSkyDome, buildGround, groundColorForSky, skyForHour,
+         createPrecipitation, createWind, fogForSky, createSkyLights, applySkyLighting } from '@avioweave/weather';
 
 const cumulusData = buildCumulusLayerData({ seed: 7, density: 0.5, bounds: 6000 }); // 0..1 density, any world scale
 scene.add(buildCumulusMesh(cumulusData));
@@ -71,6 +92,23 @@ scene.add(buildStratusMesh(stratusData));
 const sky = skyForHour(14); // 0..24, wraps
 scene.add(buildSkyDome(sky, 12000));
 scene.add(buildGround(24000, 0x3f5a3a));
+
+const { sunLight, ambientLight } = createSkyLights();
+scene.add(sunLight, ambientLight);
+applySkyLighting(sky, { sunLight, ambientLight });
+
+const precip = createPrecipitation({ bounds: 6000, height: 2500 });
+scene.add(precip.group);
+precip.setType('rain'); precip.setIntensity(0.5);
+
+const wind = createWind({ speedKt: 12, headingDeg: 270 });
+function frame(dt) {
+  const w = wind.update(dt);
+  precip.setWind(w.x, w.z);
+  precip.update(dt);
+  const fog = fogForSky(sky, 6); // 6 statute miles
+  scene.fog = new THREE.Fog(new THREE.Color(...fog.color), fog.near, fog.far);
+}
 ```
 
 See [`docs/demo.js`](docs/demo.js) for a complete scene (lighting, fog, UI wiring, resize, the new
@@ -115,15 +153,51 @@ project (not just this org's own demo) and built out one of the originally out-o
 Trace's data model) and flight-performance effects (needs real aerodynamics sourcing before any
 numbers go in, per the note below) — these remain open for a future pass.
 
+## v1.2: precipitation, wind-driven drift, visibility fog, day/night lighting
+
+This pass turned several previously-static pieces into real, physically-motivated effects:
+
+- **Rain and snow** (`createPrecipitation()`): real GPU particle systems (`THREE.Points`), not a
+  shader trick on the sky dome — elongated streak sprites for rain (fast fall), soft round flakes
+  for snow (slower fall, side-to-side sway), both drawn from canvas textures generated at runtime
+  (no image downloads). Intensity (0..1) scales particle count, opacity and size.
+- **Wind** (`createWind()`, `windVector()`, `metarWind()`): a small deterministic gust envelope on
+  top of a steady speed/heading (aviation convention — degrees the wind blows FROM), driving both
+  the cloud layer's drift (`createWeatherSystem()`'s `tick()` translates the whole cloud group
+  downwind) and precipitation's horizontal lean. Formats as a METAR wind group for the radio report.
+- **Visibility / fog** (`visibilityToFogDensity()`, `visibilityToFogRange()`, `fogForSky()`): turns
+  a METAR-style prevailing visibility (statute miles) into both a `THREE.FogExp2` density and a
+  `THREE.Fog` linear near/far, blending the fog colour toward a neutral haze grey as visibility
+  drops. Deliberately returns plain numbers/arrays (no `THREE.Color`) so this stays a three.js-free,
+  node-testable module; build the actual `THREE.Color` in your own render code, same as every other
+  colour in this package.
+- **Day/night lighting integration** (`createSkyLights()`, `applySkyLighting()`): wires
+  `skyForHour()`'s sun colour/intensity and ambient level directly onto real
+  `THREE.DirectionalLight`/`THREE.AmbientLight` objects. `createWeatherSystem()` now creates and
+  manages these by default (`lights: false` to opt out and light the scene yourself).
+- `createWeatherSystem()` gained `precipType`/`precipIntensity`, `windSpeedKt`/`windHeadingDeg`/
+  `windGustKt`, `visibilitySm` and `lights` options, plus `wind()`/`fog()` accessors and a
+  wind/precipitation-aware `tick(elapsedMs, camera?)`.
+- 17 new unit tests (39 total) covering wind vectors/METAR formatting, fog density and near/far
+  ranges vs. visibility, particle fall/recycle/wind-drift behaviour, and the new
+  `createWeatherSystem()` wiring (lights on/off, wind-driven cloud drift measured over simulated
+  time). Live demo re-verified headless (Playwright, 6 shots + a cumulus-vs-stratus distinctness
+  check, 0 console errors) with new precipitation/wind/visibility controls and a real social-preview
+  image generated from an actual render (`scripts/social-preview.mjs`).
+
+**Still out of scope**: map overlay rendering and flight-performance effects (thermals/ridge lift,
+wind shear/gusts beyond the cosmetic gust wobble above, density altitude) — see Vision below.
+
 ## Vision
-- **Clouds, drawn by type and altitude, not just a sky texture:** cumulus, stratus, low valley/mountain fog that
-  sits on ridgelines (as seen around Front Royal's mountains), layered rather than one flat cloud deck.
+- **Clouds, drawn by type and altitude, not just a sky texture:** cumulus and stratus now ship (see v1 above);
+  low valley/mountain fog that sits on ridgelines (as seen around Front Royal's mountains) is still open.
 - **Map rendering:** a weather overlay for [Trace](https://github.com/avioweave/trace)-style maps and for Sim's
   own map view, driven by the same data the sky uses.
 - **Radio broadcast:** AWOS/ASOS-style automated weather reports the player can tune in, generated from the same
   simulated conditions (reuses voice/audio work from [radio-chatter](https://github.com/avioweave/radio-chatter)).
-  The text-generation half of this now ships as `buildWeatherReport()` (see v1.1 above); hooking it up to an
-  actual synthesized voice is the remaining step.
-- **Flight effects:** thermals and ridge lift/sink for gliders and paragliders near mountains and water, wind
-  shear and gusts for powered aircraft, density altitude effects. Needs real aerodynamics research, not
-  guesswork — this is a 'use your judgment but check sources' area, flagged for care before release.
+  The text-generation half of this now ships as `buildWeatherReport()` (see v1.1 above, now wind/visibility-aware
+  per v1.2); hooking it up to an actual synthesized voice is the remaining step.
+- **Flight effects:** thermals and ridge lift/sink for gliders and paragliders near mountains and water, and
+  density altitude effects remain open — needs real aerodynamics research, not guesswork, before any numbers ship.
+  Wind shear/gusts has a first cosmetic pass (`createWind()`'s gust wobble, v1.2 above) but no actual effect on
+  flight performance yet.

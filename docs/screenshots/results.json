@@ -4,7 +4,7 @@
   {
    "name": "clear-noon",
    "file": "docs/screenshots/clear-noon.png",
-   "colors": 45,
+   "colors": 47,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -38,7 +38,7 @@
   {
    "name": "cumulus-only-noon",
    "file": "docs/screenshots/cumulus-only-noon.png",
-   "colors": 112,
+   "colors": 115,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -72,7 +72,7 @@
   {
    "name": "stratus-only-noon",
    "file": "docs/screenshots/stratus-only-noon.png",
-   "colors": 41,
+   "colors": 43,
    "sky": {
     "hour": 13,
     "elevation": 0.9659258262890683,
@@ -106,7 +106,7 @@
   {
    "name": "mixed-dusk",
    "file": "docs/screenshots/mixed-dusk.png",
-   "colors": 261,
+   "colors": 267,
    "sky": {
     "hour": 18.5,
     "elevation": -0.13052619222005177,
@@ -140,7 +140,7 @@
   {
    "name": "mixed-night",
    "file": "docs/screenshots/mixed-night.png",
-   "colors": 125,
+   "colors": 126,
    "sky": {
     "hour": 1,
     "elevation": -0.9659258262890683,
@@ -174,7 +174,7 @@
   {
    "name": "dense-cumulus-dawn",
    "file": "docs/screenshots/dense-cumulus-dawn.png",
-   "colors": 116,
+   "colors": 115,
    "sky": {
     "hour": 6.5,
     "elevation": 0.13052619222005157,

@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AvioWeave Weather demo</title>
-<meta name="description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<meta name="description" content="Procedural layered clouds (cumulus, stratus), rain/snow precipitation, wind-driven cloud drift, visibility fog and day/night lighting for three.js flight sims.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AvioWeave Weather">
-<meta property="og:description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<meta property="og:description" content="Procedural layered clouds (cumulus, stratus), rain/snow precipitation, wind-driven cloud drift, visibility fog and day/night lighting for three.js flight sims.">
 <meta property="og:url" content="https://avioweave.github.io/weather/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://avioweave.github.io/weather/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AvioWeave Weather">
-<meta name="twitter:description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<meta name="twitter:description" content="Procedural layered clouds (cumulus, stratus), rain/snow precipitation, wind-driven cloud drift, visibility fog and day/night lighting for three.js flight sims.">
+<meta name="twitter:image" content="https://avioweave.github.io/weather/social-preview.png">
 <link rel="stylesheet" href="demo.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -19,13 +23,13 @@
 <body>
 <header>
   <h1>AvioWeave Weather <small>demo</small></h1>
-  <p class="lede">Procedural layered clouds by type and altitude, over a simple ground, with a time-of-day sky.
+  <p class="lede">Procedural layered clouds, rain/snow, wind-driven drift, visibility fog and a time-of-day sky.
     Drag to orbit, right-drag to pan, scroll to zoom.
     <a href="https://github.com/avioweave/weather#readme">How to use it</a></p>
 </header>
 <main>
   <figure class="view" id="view">
-    <canvas id="scene" tabindex="0" aria-label="3D view of the sky and clouds"></canvas>
+    <canvas id="scene" tabindex="0" aria-label="3D view of the sky, clouds and weather"></canvas>
     <p class="nogl" hidden>This browser can't draw 3D (no WebGL 2), so the sky can't be shown.</p>
     <output id="stats" class="stats"></output>
   </figure>
@@ -68,7 +72,26 @@
       <label>Bounds <input type="range" id="bounds" min="500" max="12000" step="100" value="6000"> <span id="boundsOut"></span></label>
     </fieldset>
     <fieldset class="grp">
-      <legend>Radio weather report <small>(AWOS/ATIS-style, new)</small></legend>
+      <legend>Precipitation <small>(rain/snow particles)</small></legend>
+      <label>Type <select id="precipType">
+        <option value="none" selected>None</option>
+        <option value="rain">Rain</option>
+        <option value="snow">Snow</option>
+      </select></label>
+      <label>Intensity <input type="range" id="precipIntensity" min="0" max="1" step="0.05" value="0.6"> <span id="precipIntensityOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Wind <small>(drifts clouds + precipitation)</small></legend>
+      <label>Speed kt <input type="range" id="windSpeed" min="0" max="40" step="1" value="12"> <span id="windSpeedOut"></span></label>
+      <label>Hdg deg <input type="range" id="windHeading" min="0" max="350" step="10" value="270"> <span id="windHeadingOut"></span></label>
+      <label>Gust kt <input type="range" id="windGust" min="0" max="25" step="1" value="0"> <span id="windGustOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Visibility <small>(drives fog density)</small></legend>
+      <label>Sm <input type="range" id="visibility" min="0.1" max="10" step="0.1" value="10"> <span id="visibilityOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Radio weather report <small>(AWOS/ATIS-style)</small></legend>
       <pre id="reportOut" class="spec" aria-live="polite"></pre>
     </fieldset>
     <pre id="specOut" class="spec" aria-live="polite"></pre>

@@ -1,6 +1,7 @@
-// AvioWeave Weather: procedural layered clouds (cumulus + stratus so far) and a
-// time-of-day sky/ground system for three.js. Part of the AvioWeave family.
-export const VERSION = '0.2.0';
+// AvioWeave Weather: procedural layered clouds (cumulus + stratus), rain/snow precipitation,
+// wind-driven cloud drift, visibility/fog and day/night lighting for three.js. Part of the
+// AvioWeave family.
+export const VERSION = '0.3.0';
 
 export { CLOUD_TYPES, TYPE_KEYS, normalizeType, mergeCloudType } from './catalog.js';
 export { buildCumulusLayerData, buildStratusLayerData, buildCloudLayerData } from './build.js';
@@ -12,3 +13,7 @@ export { skyForHour } from './sky.js';
 export { makeRng, mixSeed, hashString } from './rng.js';
 export { createWeatherSystem } from './scene.js';
 export { buildWeatherReport } from './report.js';
+export { createWind, windVector, metarWind } from './wind.js';
+export { createPrecipitation } from './precipitation.js';
+export { visibilityToFogDensity, visibilityToFogRange, fogForSky, VISIBILITY_PRESETS } from './visibility.js';
+export { createSkyLights, applySkyLighting } from './lighting.js';

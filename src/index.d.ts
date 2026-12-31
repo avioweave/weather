@@ -1,4 +1,4 @@
-// Type declarations for @lewismoten/avioweave-weather. Hand-written (the package itself is
+// Type declarations for @avioweave/weather. Hand-written (the package itself is
 // plain JS, not TS-built) — kept in sync with src/*.js's own JSDoc; see PORTABILITY-ROADMAP.md.
 import type * as THREE from 'three';
 
@@ -69,6 +69,45 @@ export function hashString(s: string): number;
 export function makeRng(seed: number | string): () => number;
 export function mixSeed(seed: number | string, salt: string | number): number;
 
+// ---- wind.js --------------------------------------------------------------
+export interface WindVector { x: number; z: number; speedMs: number; }
+export function windVector(speedKt: number, headingDeg: number): WindVector;
+export interface WindOptions { speedKt?: number; headingDeg?: number; gustKt?: number; seed?: number; }
+export interface Wind {
+  state: Required<WindOptions>;
+  set(opts?: Partial<WindOptions>): void;
+  update(dt: number): WindVector & { effectiveKt: number };
+}
+export function createWind(opts?: WindOptions): Wind;
+export function metarWind(opts: { speedKt: number; headingDeg: number; gustKt?: number }): string;
+
+// ---- precipitation.js -------------------------------------------------------
+export interface PrecipitationOptions { bounds?: number; height?: number; }
+export interface Precipitation {
+  group: THREE.Group;
+  state: { type: 'none' | 'rain' | 'snow'; intensity: number; bounds: number; height: number };
+  setType(type: 'none' | 'rain' | 'snow'): void;
+  setIntensity(intensity: number): void;
+  setWind(x: number, z: number): void;
+  update(dt: number): void;
+  dispose(): void;
+}
+export function createPrecipitation(opts?: PrecipitationOptions): Precipitation;
+
+// ---- visibility.js ----------------------------------------------------------
+export function visibilityToFogDensity(visibilitySm: number): number;
+export const VISIBILITY_PRESETS: { clear: number; haze: number; mist: number; fog: number; 'dense-fog': number; 'zero-zero': number };
+export interface FogDescriptor { near: number; far: number; density: number; color: [number, number, number]; }
+export function visibilityToFogRange(visibilitySm: number, opts?: { nearFactor?: number }): { near: number; far: number };
+export function fogForSky(sky: SkyState, visibilitySm?: number): FogDescriptor;
+
+// ---- lighting.js --------------------------------------------------------------
+export function createSkyLights(): { sunLight: THREE.DirectionalLight; ambientLight: THREE.AmbientLight };
+export function applySkyLighting(
+  sky: SkyState,
+  opts?: { sunLight?: THREE.DirectionalLight; ambientLight?: THREE.AmbientLight; distance?: number },
+): void;
+
 // ---- scene.js (Getting Started convenience API) ---------------------------
 export interface WeatherSystemOptions {
   hour?: number;
@@ -81,15 +120,27 @@ export interface WeatherSystemOptions {
   groundColor?: number | null;
   cumulusTypeOverrides?: Partial<CloudTypeDef>;
   stratusTypeOverrides?: Partial<CloudTypeDef>;
+  lights?: boolean;
+  precipType?: 'none' | 'rain' | 'snow';
+  precipIntensity?: number;
+  windSpeedKt?: number;
+  windHeadingDeg?: number;
+  windGustKt?: number;
+  visibilitySm?: number;
 }
 export interface WeatherSystem {
   group: THREE.Group;
   ground: THREE.Mesh;
+  precipGroup: THREE.Group;
   readonly cumulusMesh: THREE.InstancedMesh | null;
   readonly stratusMesh: THREE.Mesh | null;
   readonly skyDome: THREE.Mesh | null;
+  readonly sunLight: THREE.DirectionalLight | null;
+  readonly ambientLight: THREE.AmbientLight | null;
   set(partial?: Partial<WeatherSystemOptions>): SkyState;
-  tick(elapsedMs: number): void;
+  tick(elapsedMs: number, camera?: THREE.Object3D): void;
+  wind(): Required<WindOptions>;
+  fog(): FogDescriptor;
   sky(): SkyState;
   dispose(): void;
 }
