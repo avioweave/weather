@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AvioWeave Weather demo</title>
+<meta name="description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AvioWeave Weather">
+<meta property="og:description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<meta property="og:url" content="https://avioweave.github.io/weather/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AvioWeave Weather">
+<meta name="twitter:description" content="Procedural layered clouds (cumulus, stratus) by type and altitude over a simple ground, with a time-of-day sky system, for three.js.">
+<link rel="stylesheet" href="demo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+</head>
+<body>
+<header>
+  <h1>AvioWeave Weather <small>demo</small></h1>
+  <p class="lede">Procedural layered clouds by type and altitude, over a simple ground, with a time-of-day sky.
+    Drag to orbit, right-drag to pan, scroll to zoom.
+    <a href="https://github.com/avioweave/weather#readme">How to use it</a></p>
+</header>
+<main>
+  <figure class="view" id="view">
+    <canvas id="scene" tabindex="0" aria-label="3D view of the sky and clouds"></canvas>
+    <p class="nogl" hidden>This browser can't draw 3D (no WebGL 2), so the sky can't be shown.</p>
+    <output id="stats" class="stats"></output>
+  </figure>
+  <aside class="side">
+    <fieldset class="grp">
+      <legend>Time of day</legend>
+      <label>Hour <input type="range" id="hour" min="0" max="24" step="0.1" value="14"> <span id="hourOut"></span></label>
+      <div class="row presets">
+        <button type="button" data-hour="6.5">Dawn</button>
+        <button type="button" data-hour="13">Noon</button>
+        <button type="button" data-hour="18.5">Dusk</button>
+        <button type="button" data-hour="1">Night</button>
+      </div>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Cumulus <small>(low, puffy)</small></legend>
+      <label class="row"><input type="checkbox" id="cumulusOn" checked> Visible</label>
+      <label>Density <input type="range" id="cumulusDensity" min="0" max="1" step="0.01" value="0.5"> <span id="cumulusOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Stratus <small>(high, flat sheet)</small></legend>
+      <label class="row"><input type="checkbox" id="stratusOn" checked> Visible</label>
+      <label>Density <input type="range" id="stratusDensity" min="0" max="1" step="0.01" value="0.3"> <span id="stratusOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Presets</legend>
+      <div class="row presets">
+        <button type="button" id="presetClear">Clear sky</button>
+        <button type="button" id="presetFair">Fair weather</button>
+        <button type="button" id="presetOvercast">Overcast</button>
+        <button type="button" id="presetMixed">Mixed layers</button>
+      </div>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Seed</legend>
+      <label>Seed <input type="number" id="seed" value="7" min="0" step="1"> <button type="button" id="randomize">Randomize</button></label>
+    </fieldset>
+    <pre id="specOut" class="spec" aria-live="polite"></pre>
+  </aside>
+</main>
+<script type="module" src="demo.js"></script>
+</body>
+</html>

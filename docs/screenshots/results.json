@@ -1,0 +1,241 @@
+{
+ "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "shots": [
+  {
+   "name": "clear-noon",
+   "file": "/home/ai/dev/weather/docs/screenshots/clear-noon.png",
+   "colors": 47,
+   "sky": {
+    "hour": 13,
+    "elevation": 0.9659258262890683,
+    "azimuth": 1.8325957145940461,
+    "isNight": false,
+    "dayFactor": 1,
+    "top": [
+     0.25,
+     0.55,
+     0.95
+    ],
+    "horizon": [
+     0.75,
+     0.86,
+     0.98
+    ],
+    "sunColor": [
+     1,
+     0.98,
+     0.92
+    ],
+    "fogColor": [
+     0.75,
+     0.84,
+     0.95
+    ],
+    "sunIntensity": 2.368221983093764,
+    "ambient": 0.63
+   }
+  },
+  {
+   "name": "cumulus-only-noon",
+   "file": "/home/ai/dev/weather/docs/screenshots/cumulus-only-noon.png",
+   "colors": 114,
+   "sky": {
+    "hour": 13,
+    "elevation": 0.9659258262890683,
+    "azimuth": 1.8325957145940461,
+    "isNight": false,
+    "dayFactor": 1,
+    "top": [
+     0.25,
+     0.55,
+     0.95
+    ],
+    "horizon": [
+     0.75,
+     0.86,
+     0.98
+    ],
+    "sunColor": [
+     1,
+     0.98,
+     0.92
+    ],
+    "fogColor": [
+     0.75,
+     0.84,
+     0.95
+    ],
+    "sunIntensity": 2.368221983093764,
+    "ambient": 0.63
+   }
+  },
+  {
+   "name": "stratus-only-noon",
+   "file": "/home/ai/dev/weather/docs/screenshots/stratus-only-noon.png",
+   "colors": 43,
+   "sky": {
+    "hour": 13,
+    "elevation": 0.9659258262890683,
+    "azimuth": 1.8325957145940461,
+    "isNight": false,
+    "dayFactor": 1,
+    "top": [
+     0.25,
+     0.55,
+     0.95
+    ],
+    "horizon": [
+     0.75,
+     0.86,
+     0.98
+    ],
+    "sunColor": [
+     1,
+     0.98,
+     0.92
+    ],
+    "fogColor": [
+     0.75,
+     0.84,
+     0.95
+    ],
+    "sunIntensity": 2.368221983093764,
+    "ambient": 0.63
+   }
+  },
+  {
+   "name": "mixed-dusk",
+   "file": "/home/ai/dev/weather/docs/screenshots/mixed-dusk.png",
+   "colors": 265,
+   "sky": {
+    "hour": 18.5,
+    "elevation": -0.13052619222005177,
+    "azimuth": 3.272492347489368,
+    "isNight": true,
+    "dayFactor": 0,
+    "top": [
+     0.22839153804213264,
+     0.2742537474544559,
+     0.5040245490258142
+    ],
+    "horizon": [
+     0.8654051702074981,
+     0.5031050400063305,
+     0.32517325647393963
+    ],
+    "sunColor": [
+     0.944829458830977,
+     0.6316098196103257,
+     0.3729877254870929
+    ],
+    "fogColor": [
+     0.6828758415776887,
+     0.5021855309868468,
+     0.45954160314271647
+    ],
+    "sunIntensity": 0.05,
+    "ambient": 0.17080490980516283
+   }
+  },
+  {
+   "name": "mixed-night",
+   "file": "/home/ai/dev/weather/docs/screenshots/mixed-night.png",
+   "colors": 127,
+   "sky": {
+    "hour": 1,
+    "elevation": -0.9659258262890683,
+    "azimuth": -1.3089969389957472,
+    "isNight": true,
+    "dayFactor": 0,
+    "top": [
+     0.015,
+     0.02,
+     0.05
+    ],
+    "horizon": [
+     0.03,
+     0.04,
+     0.08
+    ],
+    "sunColor": [
+     0.4,
+     0.45,
+     0.6
+    ],
+    "fogColor": [
+     0.02,
+     0.03,
+     0.06
+    ],
+    "sunIntensity": 0.05,
+    "ambient": 0.08
+   }
+  },
+  {
+   "name": "dense-cumulus-dawn",
+   "file": "/home/ai/dev/weather/docs/screenshots/dense-cumulus-dawn.png",
+   "colors": 117,
+   "sky": {
+    "hour": 6.5,
+    "elevation": 0.13052619222005157,
+    "azimuth": 0.1308996938995747,
+    "isNight": false,
+    "dayFactor": 0.8239582482707596,
+    "top": [
+     0.24619600850476242,
+     0.501457146669109,
+     0.8714897003822664
+    ],
+    "horizon": [
+     0.7703161283219392,
+     0.7971715860593773,
+     0.8647231529905183
+    ],
+    "sunColor": [
+     0.9902876812887551,
+     0.9186687823589357,
+     0.8237030009773517
+    ],
+    "fogColor": [
+     0.7381833455679854,
+     0.7805305491154413,
+     0.8636588446669289
+    ],
+    "sunIntensity": 0.36326286132812374,
+    "ambient": 0.6239819463540807
+   }
+  }
+ ],
+ "checks": [
+  {
+   "name": "clear-noon",
+   "ok": true
+  },
+  {
+   "name": "cumulus-only-noon",
+   "ok": true
+  },
+  {
+   "name": "stratus-only-noon",
+   "ok": true
+  },
+  {
+   "name": "mixed-dusk",
+   "ok": true
+  },
+  {
+   "name": "mixed-night",
+   "ok": true
+  },
+  {
+   "name": "dense-cumulus-dawn",
+   "ok": true
+  },
+  {
+   "name": "cumulus-vs-stratus-visually-distinct",
+   "ok": true
+  }
+ ],
+ "cumulusVsStratusDiffPixels": 945,
+ "errors": []
+}
