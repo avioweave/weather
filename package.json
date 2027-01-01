@@ -24,9 +24,31 @@
   "devDependencies": {
     "three": "^0.170.0"
   },
-  "keywords": ["avioweave", "three", "threejs", "procedural", "weather", "clouds", "rain", "snow", "precipitation", "fog", "wind", "sky", "flight-simulator", "metar", "awos"],
+  "keywords": [
+    "avioweave",
+    "three",
+    "threejs",
+    "procedural",
+    "weather",
+    "clouds",
+    "rain",
+    "snow",
+    "precipitation",
+    "fog",
+    "wind",
+    "sky",
+    "flight-simulator",
+    "metar",
+    "awos"
+  ],
   "author": "Lewis Moten",
   "license": "MIT",
   "homepage": "https://avioweave.github.io/weather/",
-  "repository": { "type": "git", "url": "git+https://github.com/avioweave/weather.git" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avioweave/weather.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }
