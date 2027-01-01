@@ -45,6 +45,16 @@
       </div>
     </fieldset>
     <fieldset class="grp">
+      <legend>Season <small>(day-of-year shifts sunrise/sunset)</small></legend>
+      <label>Day of year <input type="range" id="dayOfYear" min="0" max="365" step="1" value="0"> <span id="dayOfYearOut"></span></label>
+      <div class="row presets">
+        <button type="button" data-day="81">Spring</button>
+        <button type="button" data-day="172">Summer</button>
+        <button type="button" data-day="266">Fall</button>
+        <button type="button" data-day="355">Winter</button>
+      </div>
+    </fieldset>
+    <fieldset class="grp">
       <legend>Cumulus <small>(low, puffy)</small></legend>
       <label class="row"><input type="checkbox" id="cumulusOn" checked> Visible</label>
       <label>Density <input type="range" id="cumulusDensity" min="0" max="1" step="0.01" value="0.5"> <span id="cumulusOut"></span></label>
@@ -55,12 +65,18 @@
       <label>Density <input type="range" id="stratusDensity" min="0" max="1" step="0.01" value="0.3"> <span id="stratusOut"></span></label>
     </fieldset>
     <fieldset class="grp">
+      <legend>Cumulonimbus <small>(storm cells — tall, dark)</small></legend>
+      <label class="row"><input type="checkbox" id="cumulonimbusOn"> Visible</label>
+      <label>Density <input type="range" id="cumulonimbusDensity" min="0" max="1" step="0.01" value="0.6"> <span id="cumulonimbusOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
       <legend>Presets</legend>
       <div class="row presets">
         <button type="button" id="presetClear">Clear sky</button>
         <button type="button" id="presetFair">Fair weather</button>
         <button type="button" id="presetOvercast">Overcast</button>
         <button type="button" id="presetMixed">Mixed layers</button>
+        <button type="button" id="presetThunderstorm">Thunderstorm</button>
       </div>
     </fieldset>
     <fieldset class="grp">
@@ -89,6 +105,10 @@
     <fieldset class="grp">
       <legend>Visibility <small>(drives fog density)</small></legend>
       <label>Sm <input type="range" id="visibility" min="0.1" max="10" step="0.1" value="10"> <span id="visibilityOut"></span></label>
+    </fieldset>
+    <fieldset class="grp">
+      <legend>Lightning <small>(thunderstorm flash, needs cumulonimbus)</small></legend>
+      <label>Intensity <input type="range" id="lightning" min="0" max="1" step="0.05" value="0"> <span id="lightningOut"></span></label>
     </fieldset>
     <fieldset class="grp">
       <legend>Radio weather report <small>(AWOS/ATIS-style)</small></legend>

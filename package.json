@@ -1,7 +1,7 @@
 {
   "name": "@avioweave/weather",
-  "version": "0.3.0",
-  "description": "AvioWeave Weather: procedural layered clouds (cumulus, stratus) by type and altitude, rain/snow precipitation, wind-driven cloud drift, visibility fog and day/night lighting for three.js, plus radio weather-report text generation and a one-call Getting Started API. Part of the AvioWeave family. Standalone: only peer-depends on three.js, no other AvioWeave package required.",
+  "version": "0.4.0",
+  "description": "AvioWeave Weather: procedural layered clouds (cumulus, stratus, cumulonimbus storm cells) by type and altitude, rain/snow precipitation + lightning, wind-driven cloud drift, visibility fog, day/night and seasonal lighting for three.js, plus radio weather-report text generation (thunderstorm/present-weather aware) and a one-call Getting Started API. Part of the AvioWeave family. Standalone: only peer-depends on three.js, no other AvioWeave package required.",
   "type": "module",
   "main": "src/index.js",
   "types": "src/index.d.ts",

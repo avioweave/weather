@@ -188,6 +188,54 @@ This pass turned several previously-static pieces into real, physically-motivate
 **Still out of scope**: map overlay rendering and flight-performance effects (thermals/ridge lift,
 wind shear/gusts beyond the cosmetic gust wobble above, density altitude) — see Vision below.
 
+## v1.3: storm variety, seasonal transitions, radio-report accuracy (audit pass)
+
+An audit of v1/v1.1/v1.2 against genuine gaps (see `AUDIT.md` for the full methodology and honest
+scope notes) found and fixed real, narrowly-scoped issues rather than cosmetic polish:
+
+- **Storm/severe-weather variety**: a third cloud type, **cumulonimbus** (`CLOUD_TYPES.cumulonimbus`),
+  joins cumulus/stratus — taller (towers to 3,200m AGL vs. cumulus's 1,400m), fewer but much bigger,
+  darker storm-grey clusters, reusing the same instanced-puff mesh builder (`buildCumulusLayerData({
+  type: 'cumulonimbus' })` / `buildCumulonimbusLayerData()`). A new **lightning** module
+  (`createLightning()`) drives a deterministic, intensity-scaled flash timer (pure data, no three.js
+  import, same division of labour as `fogForSky()`) that `createWeatherSystem()` wires into a brief
+  ambient/sun-light brighten each strike via the new `cumulonimbusDensity`/`lightningIntensity`
+  options. The demo ships a **Thunderstorm preset** (storm cell + heavy wind-driven rain + reduced
+  visibility + active lightning).
+- **Radio-report accuracy vs. actual simulated conditions**: `buildWeatherReport()` previously never
+  mentioned precipitation at all — the demo could show heavy rain falling on screen while the radio
+  report said nothing about it. It now takes the same `precipType`/`precipIntensity` the particle
+  system uses and codes a real METAR-style present-weather group (`-RA`/`RA`/`+RA`,
+  `-SN`/`SN`/`+SN`). A `cumulonimbus` layer (or an explicit `thunderstorm: true`) codes `TS`
+  present weather (e.g. `TSRA`) and forces the flight category to at least IFR, matching real
+  AWOS/METAR convention that convective activity downgrades the category regardless of ceiling/
+  visibility.
+- **Seasonal transitions**: `skyForHour(hour, { dayOfYear })` and the new `seasonForDayOfYear()`
+  add an opt-in, deliberately simple sinusoidal day-length model (day 172 ≈ summer solstice/longest
+  day, day 355 ≈ winter solstice/shortest day, ~day 81/266 ≈ the equinoxes at the original fixed
+  6:00/18:00 day length) — shifting sunrise/sunset so "winter" and "summer" presets actually look
+  and feel different (shorter/longer days, lower/higher sun at the same clock hour) without
+  pretending to be real lat/lon solar geometry. Omitting `dayOfYear` (the default) reproduces the
+  original fixed-6/18 behaviour bit-for-bit, so every pre-existing caller is unaffected.
+  `buildWeatherReport({ dayOfYear })` also drives a simple seasonal default temperature/dewpoint
+  (explicit `temperatureC`/`dewpointC` always win). The demo gained a Season day-of-year slider plus
+  Spring/Summer/Fall/Winter preset buttons.
+- Demo coverage: `docs/` now exercises every new control (cumulonimbus layer, lightning, season
+  slider/presets, the Thunderstorm preset) and `test/browser-demo.mjs` captures dedicated
+  screenshots proving the storm cell renders as a visibly distinct dark cluster and that a winter
+  vs. summer dawn at the same clock hour actually differs (see `docs/screenshots/`). 13 new unit
+  tests (52 total) cover the catalog/build changes, the present-weather/thunderstorm report coding,
+  the seasonal sky model (including the exact-backward-compatibility guarantee above), and the
+  lightning flash timer.
+
+**Still out of scope, honestly** (see `AUDIT.md` for the full list and why): true lat/lon/date solar
+geometry (this is a sinusoidal approximation, not astronomy); seasonal *visual* transitions beyond
+day length (no snow-covered ground, bare trees, or autumn foliage — there's no vegetation/terrain
+system in this package to retint); hail/tornado/severe-wind-shear weather types beyond the
+thunderstorm cell above; precipitation-driven visibility reduction (the demo's `visibility` slider
+is still independent of `precipIntensity` — a consumer can set any combination, including physically
+inconsistent ones, same as v1.2); and the still-pending map overlay/flight-performance items above.
+
 ## Vision
 - **Clouds, drawn by type and altitude, not just a sky texture:** cumulus and stratus now ship (see v1 above);
   low valley/mountain fog that sits on ridgelines (as seen around Front Royal's mountains) is still open.

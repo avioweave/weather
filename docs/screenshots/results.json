@@ -3,7 +3,7 @@
  "shots": [
   {
    "name": "clear-noon",
-   "file": "docs/screenshots/clear-noon.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/clear-noon.png",
    "colors": 47,
    "sky": {
     "hour": 13,
@@ -32,12 +32,13 @@
      0.95
     ],
     "sunIntensity": 2.368221983093764,
-    "ambient": 0.63
+    "ambient": 0.63,
+    "season": null
    }
   },
   {
    "name": "cumulus-only-noon",
-   "file": "docs/screenshots/cumulus-only-noon.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/cumulus-only-noon.png",
    "colors": 115,
    "sky": {
     "hour": 13,
@@ -66,12 +67,13 @@
      0.95
     ],
     "sunIntensity": 2.368221983093764,
-    "ambient": 0.63
+    "ambient": 0.63,
+    "season": null
    }
   },
   {
    "name": "stratus-only-noon",
-   "file": "docs/screenshots/stratus-only-noon.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/stratus-only-noon.png",
    "colors": 43,
    "sky": {
     "hour": 13,
@@ -100,51 +102,53 @@
      0.95
     ],
     "sunIntensity": 2.368221983093764,
-    "ambient": 0.63
+    "ambient": 0.63,
+    "season": null
    }
   },
   {
    "name": "mixed-dusk",
-   "file": "docs/screenshots/mixed-dusk.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/mixed-dusk.png",
    "colors": 267,
    "sky": {
     "hour": 18.5,
-    "elevation": -0.13052619222005177,
-    "azimuth": 3.272492347489368,
+    "elevation": -0.13052619222005157,
+    "azimuth": 3.2724923474893677,
     "isNight": true,
     "dayFactor": 0,
     "top": [
-     0.22839153804213264,
-     0.2742537474544559,
-     0.5040245490258142
+     0.2283915380421328,
+     0.27425374745445613,
+     0.5040245490258145
     ],
     "horizon": [
-     0.8654051702074981,
-     0.5031050400063305,
-     0.32517325647393963
+     0.8654051702074986,
+     0.5031050400063308,
+     0.3251732564739398
     ],
     "sunColor": [
-     0.944829458830977,
-     0.6316098196103257,
-     0.3729877254870929
+     0.9448294588309775,
+     0.6316098196103258,
+     0.3729877254870927
     ],
     "fogColor": [
-     0.6828758415776887,
-     0.5021855309868468,
-     0.45954160314271647
+     0.6828758415776892,
+     0.5021855309868472,
+     0.45954160314271675
     ],
     "sunIntensity": 0.05,
-    "ambient": 0.17080490980516283
+    "ambient": 0.1708049098051629,
+    "season": null
    }
   },
   {
    "name": "mixed-night",
-   "file": "docs/screenshots/mixed-night.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/mixed-night.png",
    "colors": 126,
    "sky": {
     "hour": 1,
     "elevation": -0.9659258262890683,
-    "azimuth": -1.3089969389957472,
+    "azimuth": 4.974188368183839,
     "isNight": true,
     "dayFactor": 0,
     "top": [
@@ -168,12 +172,13 @@
      0.06
     ],
     "sunIntensity": 0.05,
-    "ambient": 0.08
+    "ambient": 0.08,
+    "season": null
    }
   },
   {
    "name": "dense-cumulus-dawn",
-   "file": "docs/screenshots/dense-cumulus-dawn.png",
+   "file": "/home/ai/dev/weather/docs/screenshots/dense-cumulus-dawn.png",
    "colors": 115,
    "sky": {
     "hour": 6.5,
@@ -202,7 +207,127 @@
      0.8636588446669289
     ],
     "sunIntensity": 0.36326286132812374,
-    "ambient": 0.6239819463540807
+    "ambient": 0.6239819463540807,
+    "season": null
+   }
+  },
+  {
+   "name": "thunderstorm",
+   "file": "/home/ai/dev/weather/docs/screenshots/thunderstorm.png",
+   "colors": 77,
+   "sky": {
+    "hour": 16,
+    "elevation": 0.49999999999999994,
+    "azimuth": 2.6179938779914944,
+    "isNight": false,
+    "dayFactor": 1,
+    "top": [
+     0.25,
+     0.55,
+     0.95
+    ],
+    "horizon": [
+     0.75,
+     0.86,
+     0.98
+    ],
+    "sunColor": [
+     1,
+     0.98,
+     0.92
+    ],
+    "fogColor": [
+     0.75,
+     0.84,
+     0.95
+    ],
+    "sunIntensity": 1.2499999999999998,
+    "ambient": 0.63,
+    "season": null
+   }
+  },
+  {
+   "name": "winter-dawn",
+   "file": "/home/ai/dev/weather/docs/screenshots/winter-dawn.png",
+   "colors": 66,
+   "sky": {
+    "hour": 6.5,
+    "elevation": -0.3612294634159219,
+    "azimuth": 5.913599257901443,
+    "isNight": true,
+    "dayFactor": 0,
+    "top": [
+     0.015,
+     0.02,
+     0.05
+    ],
+    "horizon": [
+     0.03,
+     0.04,
+     0.08
+    ],
+    "sunColor": [
+     0.4,
+     0.45,
+     0.6
+    ],
+    "fogColor": [
+     0.02,
+     0.03,
+     0.06
+    ],
+    "sunIntensity": 0.05,
+    "ambient": 0.08,
+    "season": {
+     "dayOfYear": 355,
+     "amplitude": -0.9999629591162655,
+     "sunriseHour": 8.499907397790665,
+     "sunsetHour": 15.500092602209335,
+     "dayLengthHours": 7.0001852044186705,
+     "warmth": 0.00001852044186723134
+    }
+   }
+  },
+  {
+   "name": "summer-dawn",
+   "file": "/home/ai/dev/weather/docs/screenshots/summer-dawn.png",
+   "colors": 87,
+   "sky": {
+    "hour": 6.5,
+    "elevation": 0.5264321628773557,
+    "azimuth": 0.5543987035746694,
+    "isNight": false,
+    "dayFactor": 1,
+    "top": [
+     0.25,
+     0.55,
+     0.95
+    ],
+    "horizon": [
+     0.75,
+     0.86,
+     0.98
+    ],
+    "sunColor": [
+     1,
+     0.98,
+     0.92
+    ],
+    "fogColor": [
+     0.75,
+     0.84,
+     0.95
+    ],
+    "sunIntensity": 1.3134371909056537,
+    "ambient": 0.63,
+    "season": {
+     "dayOfYear": 172,
+     "amplitude": 1,
+     "sunriseHour": 3.5,
+     "sunsetHour": 20.5,
+     "dayLengthHours": 17,
+     "warmth": 1
+    }
    }
   }
  ],
@@ -232,10 +357,26 @@
    "ok": true
   },
   {
+   "name": "thunderstorm",
+   "ok": true
+  },
+  {
+   "name": "winter-dawn",
+   "ok": true
+  },
+  {
+   "name": "summer-dawn",
+   "ok": true
+  },
+  {
    "name": "cumulus-vs-stratus-visually-distinct",
+   "ok": true
+  },
+  {
+   "name": "season-changes-sun-elevation",
    "ok": true
   }
  ],
- "cumulusVsStratusDiffPixels": 945,
+ "cumulusVsStratusDiffPixels": 1535,
  "errors": []
 }

@@ -1,5 +1,7 @@
-// Cloud type catalog: altitude bands and look parameters. v1 scope is cumulus + stratus;
-// more types (cirrus, fog/valley stratus hugging ridgelines) are future work, see README Vision.
+// Cloud type catalog: altitude bands and look parameters. v1 scope was cumulus + stratus;
+// v1.3 adds cumulonimbus (storm/severe-weather variety — see report.js's thunderstorm coding and
+// scene.js's `cumulonimbusDensity`/`lightning` options). Cirrus and fog/valley stratus hugging
+// ridgelines remain future work, see README Vision.
 export const CLOUD_TYPES = {
   cumulus: {
     label: 'Cumulus',
@@ -18,6 +20,20 @@ export const CLOUD_TYPES = {
     baseColor: 0xe6ebf0,
     shadowColor: 0xb7bfc9,
     maxCoverage: 1,
+  },
+  cumulonimbus: {
+    label: 'Cumulonimbus',
+    puffy: true,
+    // Towers from the cumulus base well up past the stratus deck (real storm cells reach the
+    // tropopause) — taller/bigger clusters than fair-weather cumulus, same puffy-instanced-sphere
+    // look so it reuses buildCumulusMesh() unchanged, just a darker storm-grey palette.
+    altitudeRange: [500, 3200],  // metres AGL
+    baseColor: 0x6b7280,
+    shadowColor: 0x23272e,
+    maxClusters: 60,
+    puffsPerCluster: [7, 13],
+    clusterRadius: [140, 340],
+    severe: true, // flags report.js to code TS (thunderstorm) present weather + force a low flight category
   },
 };
 

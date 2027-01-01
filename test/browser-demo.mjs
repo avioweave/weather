@@ -23,8 +23,15 @@ await page.waitForFunction(() => window.demo, null, { timeout: 60000 });
 await page.evaluate(() => window.demo.pause());
 
 const results = { gpu: await page.evaluate(() => window.demo.gpu()), shots: [], checks: [] };
-const shot = async (name, set) => {
+const shot = async (name, set, cameraOverride) => {
   await page.evaluate((s) => { window.demo.set(s); window.demo.render(); }, set);
+  if (cameraOverride) {
+    await page.evaluate((c) => {
+      window.demo.camera.position.set(...c.pos);
+      window.demo.camera.lookAt(...c.look);
+      window.demo.render();
+    }, cameraOverride);
+  }
   await new Promise((r) => setTimeout(r, 80));
   const file = path.join(out, name + '.png');
   await page.locator('#scene').screenshot({ path: file });
@@ -39,6 +46,10 @@ const shot = async (name, set) => {
   results.shots.push({ name, file, colors: px, sky: info.sky });
   results.checks.push({ name, ok: px > 40 });
   console.log(name, 'distinct-colors=' + px, 'isNight=' + info.sky.isNight);
+  if (cameraOverride) {
+    // restore the demo's normal default camera framing for subsequent shots
+    await page.evaluate(() => { window.demo.camera.position.set(0, 350, 4200); window.demo.camera.lookAt(0, 950, -2000); });
+  }
 };
 
 await shot('clear-noon', { hour: 13, cumulusOn: false, cumulusDensity: 0, stratusOn: false, stratusDensity: 0 });
@@ -47,6 +58,22 @@ await shot('stratus-only-noon', { hour: 13, cumulusOn: false, cumulusDensity: 0,
 await shot('mixed-dusk', { hour: 18.5, cumulusOn: true, cumulusDensity: 0.4, stratusOn: true, stratusDensity: 0.5 });
 await shot('mixed-night', { hour: 1, cumulusOn: true, cumulusDensity: 0.4, stratusOn: true, stratusDensity: 0.5 });
 await shot('dense-cumulus-dawn', { hour: 6.5, cumulusOn: true, cumulusDensity: 1, stratusOn: false, stratusDensity: 0 });
+
+// Storm/severe-weather variety: cumulonimbus + heavy rain + lightning, proving the new v1.3
+// thunderstorm preset actually renders distinct geometry/particles, not just a config flag.
+// Storm cells tower up to 3200m, well outside the default cumulus-tuned camera framing, so this
+// shot pulls the camera back/up specifically to actually show the storm cell in frame.
+await shot('thunderstorm', {
+  hour: 16, cumulusOn: true, cumulusDensity: 0.3, stratusOn: false, stratusDensity: 0,
+  cumulonimbusOn: true, cumulonimbusDensity: 0.8,
+  precipType: 'rain', precipIntensity: 0.85, windSpeedKt: 22, windHeadingDeg: 250, windGustKt: 15,
+  visibilitySm: 3, lightningIntensity: 0.8,
+}, { pos: [0, 1500, 9000], look: [0, 1200, 0] });
+
+// Seasonal transitions: the same hour (dawn, 6.5) under a winter vs. summer dayOfYear should
+// render a visibly different sun elevation/sky brightness, proving the season option is live.
+await shot('winter-dawn', { hour: 6.5, dayOfYear: 355, cumulusOn: false, stratusOn: false });
+await shot('summer-dawn', { hour: 6.5, dayOfYear: 172, cumulusOn: false, stratusOn: false });
 
 // Visual distinctness check: cumulus-only and stratus-only renders at the same hour must differ,
 // proving the two cloud types are actually rendered differently (not one flat sky texture).
@@ -63,6 +90,16 @@ const distinctPixelCount = await diffPixels();
 results.cumulusVsStratusDiffPixels = distinctPixelCount;
 results.checks.push({ name: 'cumulus-vs-stratus-visually-distinct', ok: distinctPixelCount > 5 });
 console.log('cumulus-vs-stratus diff sample pixels:', distinctPixelCount);
+
+// Seasonal sanity: winter-dawn and summer-dawn at the SAME clock hour must actually render
+// differently (different sun elevation/sky brightness) — proves `dayOfYear` is live, not inert.
+const winterInfo = results.shots.find((s) => s.name === 'winter-dawn')?.sky;
+const summerInfo = results.shots.find((s) => s.name === 'summer-dawn')?.sky;
+if (winterInfo && summerInfo) {
+  const elevDiff = Math.abs(summerInfo.elevation - winterInfo.elevation);
+  results.checks.push({ name: 'season-changes-sun-elevation', ok: elevDiff > 0.05 });
+  console.log('winter vs summer dawn elevation diff:', elevDiff.toFixed(3));
+}
 
 results.errors = errors;
 fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify(results, null, 1));

@@ -41,7 +41,7 @@ export function buildCumulusMesh(data, { detail = 2 } = {}) {
   }
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  mesh.userData = { type: 'cumulus', count: total };
+  mesh.userData = { type: data.type ?? 'cumulus', count: total, severe: !!data.severe };
   return mesh;
 }
 

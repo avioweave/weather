@@ -160,3 +160,77 @@ test('createWeatherSystem: precipitation set() toggles are live and precip.group
   assert.ok(drawn);
   sys.dispose();
 });
+
+// --------------------------------------------------------- seasonal transitions (sky.js)
+
+test('seasonForDayOfYear: day 172 (summer) has a longer day than day 355 (winter); equinox-ish days are ~12h', async () => {
+  const { seasonForDayOfYear } = await import('../src/sky.js');
+  const summer = seasonForDayOfYear(172);
+  const winter = seasonForDayOfYear(355);
+  const equinox = seasonForDayOfYear(81);
+  assert.ok(summer.dayLengthHours > winter.dayLengthHours);
+  assert.ok(Math.abs(equinox.dayLengthHours - 12) < 0.5, 'spring equinox is close to a 12h/12h day');
+  assert.ok(summer.warmth > winter.warmth);
+});
+
+test('skyForHour: omitting dayOfYear keeps the original fixed 6:00/18:00 sunrise/sunset behaviour exactly', () => {
+  const noSeason = skyForHour(6);
+  const explicitEquinox = skyForHour(6, { dayOfYear: 81 }); // ~12h/12h day, sunrise ~6:00
+  assert.ok(Math.abs(noSeason.elevation) < 1e-6, 'sunrise (hour=6) is right at the horizon with no season set');
+  assert.ok(Math.abs(explicitEquinox.elevation - noSeason.elevation) < 0.01, 'an equinox day reproduces the default almost exactly');
+});
+
+test('skyForHour: a winter dayOfYear has a later sunrise/earlier sunset than a summer one at the same hour', () => {
+  const winterDawn = skyForHour(6.5, { dayOfYear: 355 }); // winter: sun still below/near horizon at 6:30
+  const summerDawn = skyForHour(6.5, { dayOfYear: 172 }); // summer: sun already well up by 6:30
+  assert.ok(summerDawn.elevation > winterDawn.elevation, 'summer sun is higher than winter sun at the same clock hour');
+  assert.ok(winterDawn.season.dayLengthHours < summerDawn.season.dayLengthHours);
+});
+
+// --------------------------------------------------------- lightning.js
+
+test('createLightning: zero intensity never strikes, positive intensity eventually flashes', async () => {
+  const { createLightning } = await import('../src/lightning.js');
+  const none = createLightning({ seed: 1, intensity: 0 });
+  for (let i = 0; i < 300; i++) assert.equal(none.update(0.1).flashStrength, 0);
+
+  const storm = createLightning({ seed: 2, intensity: 1 });
+  let sawFlash = false;
+  for (let i = 0; i < 2000 && !sawFlash; i++) if (storm.update(0.05).flashStrength > 0) sawFlash = true;
+  assert.ok(sawFlash, 'a high-intensity storm should flash within 100 simulated seconds');
+});
+
+test('createLightning: flashStrength stays within 0..1 and decays back to 0 between strikes', async () => {
+  const { createLightning } = await import('../src/lightning.js');
+  const storm = createLightning({ seed: 3, intensity: 1 });
+  let sawZeroAfterFlash = false, sawFlash = false;
+  for (let i = 0; i < 3000; i++) {
+    const { flashStrength } = storm.update(0.03);
+    assert.ok(flashStrength >= 0 && flashStrength <= 1);
+    if (flashStrength > 0.1) sawFlash = true;
+    else if (sawFlash) sawZeroAfterFlash = true;
+  }
+  assert.ok(sawFlash && sawZeroAfterFlash, 'lightning flashes and then returns to darkness, not a permanent flash');
+});
+
+// --------------------------------------------------- createWeatherSystem: storm variety wiring
+
+test('createWeatherSystem: cumulonimbusDensity builds a distinct third cloud layer mesh', () => {
+  const sys = createWeatherSystem({ seed: 4, cumulusDensity: 0, stratusDensity: 0, cumulonimbusDensity: 0.7 });
+  assert.ok(sys.cumulonimbusMesh);
+  assert.ok(sys.cumulonimbusMesh.userData.count > 0);
+  assert.equal(sys.cumulonimbusMesh.userData.severe, true);
+  sys.dispose();
+});
+
+test('createWeatherSystem: lightningIntensity flickers the ambient light brighter during tick()', () => {
+  const sys = createWeatherSystem({ seed: 5, lightningIntensity: 1 });
+  const base = sys.ambientLight.intensity;
+  let sawBrighter = false;
+  for (let ms = 100; ms <= 30100 && !sawBrighter; ms += 100) {
+    sys.tick(ms);
+    if (sys.ambientLight.intensity > base + 0.05) sawBrighter = true;
+  }
+  assert.ok(sawBrighter, 'a full-intensity storm should visibly brighten the ambient light via a lightning flash within 30s');
+  sys.dispose();
+});

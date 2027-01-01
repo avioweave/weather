@@ -14,11 +14,37 @@ test('version matches package.json', () => {
 });
 
 test('cumulus and stratus are distinct, non-overlapping altitude bands', () => {
-  assert.deepEqual(TYPE_KEYS, ['cumulus', 'stratus']);
+  assert.deepEqual(TYPE_KEYS, ['cumulus', 'stratus', 'cumulonimbus']);
   const [cLo, cHi] = CLOUD_TYPES.cumulus.altitudeRange;
   const [sLo, sHi] = CLOUD_TYPES.stratus.altitudeRange;
   assert.ok(cLo < cHi && sLo < sHi);
   assert.ok(cHi <= sLo, 'cumulus layer sits below the stratus layer');
+});
+
+// ------------------------------------------------- storm/severe-weather variety: cumulonimbus
+
+test('cumulonimbus catalog entry is marked severe and towers well above the fair-weather cumulus band', () => {
+  const cb = CLOUD_TYPES.cumulonimbus;
+  assert.equal(cb.severe, true);
+  assert.ok(cb.altitudeRange[1] > CLOUD_TYPES.cumulus.altitudeRange[1], 'storm cells tower above fair-weather cumulus');
+  assert.ok(cb.clusterRadius[0] > CLOUD_TYPES.cumulus.clusterRadius[0], 'storm clusters are bigger than fair-weather ones');
+});
+
+test('buildCumulusLayerData(type: cumulonimbus) produces a distinct, darker, taller layer than default cumulus', () => {
+  const cumulus = buildCumulusLayerData({ seed: 3, density: 0.8 });
+  const cb = buildCumulusLayerData({ seed: 3, density: 0.8, type: 'cumulonimbus' });
+  assert.equal(cb.type, 'cumulonimbus');
+  assert.equal(cb.severe, true);
+  assert.equal(cumulus.severe, false);
+  assert.notEqual(cb.baseColor, cumulus.baseColor);
+  assert.ok(cb.altitude > cumulus.altitude, 'storm cell layer altitude sits higher than fair-weather cumulus');
+});
+
+test('buildCumulonimbusLayerData is a convenience wrapper matching buildCumulusLayerData({type: "cumulonimbus"})', async () => {
+  const { buildCumulonimbusLayerData } = await import('../src/build.js');
+  const a = buildCumulonimbusLayerData({ seed: 9, density: 0.5 });
+  const b = buildCumulusLayerData({ seed: 9, density: 0.5, type: 'cumulonimbus' });
+  assert.deepEqual(a.clusters.map((c) => [c.x, c.y, c.z]), b.clusters.map((c) => [c.x, c.y, c.z]));
 });
 
 test('cumulus layer is deterministic for a given seed, differs for another seed', () => {
@@ -207,4 +233,49 @@ test('buildWeatherReport: spoken script is phonetic (no raw multi-digit runs) fo
   const r = buildWeatherReport({ windDirDeg: 180, windSpeedKts: 15 });
   assert.match(r.spoken, /one eight zero/);
   assert.match(r.spoken, /one five/);
+});
+
+// --------------------------------------- radio report accuracy vs. simulated conditions (v1.3)
+
+test('buildWeatherReport: reflects the actual precipitation that is falling, not just cloud cover', () => {
+  const clear = buildWeatherReport({ visibilitySm: 10 });
+  assert.equal(clear.presentWeather, null);
+  assert.doesNotMatch(clear.text, /rain|snow/i);
+
+  const rain = buildWeatherReport({ precipType: 'rain', precipIntensity: 0.8 });
+  assert.equal(rain.presentWeather, '+RA');
+  assert.match(rain.text, /heavy rain/i);
+  assert.match(rain.spoken, /heavy rain/i);
+
+  const lightSnow = buildWeatherReport({ precipType: 'snow', precipIntensity: 0.2 });
+  assert.equal(lightSnow.presentWeather, '-SN');
+  assert.match(lightSnow.text, /light snow/i);
+});
+
+test('buildWeatherReport: a cumulonimbus layer (or explicit thunderstorm flag) codes TS present weather and forces IFR+', () => {
+  const calmClear = buildWeatherReport({ visibilitySm: 10, windSpeedKts: 0 });
+  assert.equal(calmClear.flightCategory, 'VFR');
+
+  const storm = buildWeatherReport({
+    cumulonimbus: { density: 0.6, altitude: 1500 }, precipType: 'rain', precipIntensity: 0.9, visibilitySm: 10,
+  });
+  assert.equal(storm.thunderstorm, true);
+  assert.equal(storm.presentWeather, 'TS+RA');
+  assert.match(storm.text, /thunderstorm/i);
+  assert.ok(['IFR', 'LIFR'].includes(storm.flightCategory), 'a thunderstorm forces at least IFR even with good visibility/ceiling');
+  assert.ok(storm.cloudLayers.some((l) => l.cb), 'cumulonimbus layer is reported distinctly from cumulus/stratus');
+
+  const flaggedOnly = buildWeatherReport({ thunderstorm: true, visibilitySm: 10 });
+  assert.equal(flaggedOnly.presentWeather, 'TS');
+  assert.ok(['IFR', 'LIFR'].includes(flaggedOnly.flightCategory));
+});
+
+// --------------------------------------------------------- seasonal transitions (v1.3)
+
+test('buildWeatherReport: dayOfYear drives a seasonal default temperature/dewpoint when not given explicitly', () => {
+  const summer = buildWeatherReport({ dayOfYear: 172 });
+  const winter = buildWeatherReport({ dayOfYear: 355 });
+  assert.ok(summer.temperatureC > winter.temperatureC, 'summer default reads warmer than winter default');
+  const explicit = buildWeatherReport({ dayOfYear: 355, temperatureC: 25 });
+  assert.equal(explicit.temperatureC, 25, 'an explicit temperatureC always wins over the seasonal default');
 });
